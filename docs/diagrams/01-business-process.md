@@ -1,6 +1,6 @@
 # 01 — Business process (As-Is / To-Be)
 
-content-meme-generator-web (meme-generator.bookchaowalit.com) คือเดโมทำงานในเบราว์เซอร์ล้วน: ผู้เยี่ยมชมพิมพ์ caption บน/ล่าง เลือกสีหมึก หรือสลับ preset ทับภาพ SVG ภาพเดียว แล้วดาวน์โหลดเป็น PNG; ไม่มีการเก็บข้อมูล บัญชี หรือ backend นอกจาก MCP endpoint ที่คืน preset
+content-meme-generator-web (meme-generator.bookchaowalit.com) คือเดโมทำงานในเบราว์เซอร์ล้วน: ผู้เยี่ยมชมพิมพ์ caption บน/ล่าง เลือกสีหมึก หรือสลับ preset ทับภาพ SVG ภาพเดียว แล้วดาวน์โหลดเป็น PNG; แอปไม่เก็บภาพหรือ caption (ประมวลผลในเบราว์เซอร์เท่านั้น) ไม่มีบัญชี และไม่มี backend นอกจาก MCP endpoint ที่คืน preset; ข้อยกเว้นคือเมื่อกำหนด `NEXT_PUBLIC_SENTRY_DSN` เบราว์เซอร์และเซิร์ฟเวอร์ส่งรายงานข้อผิดพลาดไป Sentry (หลังกรองด้วย beforeSend)
 
 Last reviewed: 2026-11-28 · commit `c624614`
 
@@ -8,8 +8,9 @@ Last reviewed: 2026-11-28 · commit `c624614`
 
 ```mermaid
 flowchart LR
-  AUTHOR["owner/AI แก้โค้ด"] --> CI["CI: lint, typecheck, tests, build, security scan"]
-  CI --> DEPLOY["Vercel production (CLI; push main ไม่ deploy [ต้องยืนยัน])"]
+  AUTHOR["owner/AI แก้โค้ด"] --> PR["push / PR"]
+  PR --> CI["CI: lint, typecheck, tests, build, security scan (ไม่ deploy)"]
+  OWNER["owner รัน Vercel CLI (production ล่าสุดที่บันทึก 96efe76 ยังไม่มี Download PNG)"] --> DEPLOY["Vercel production [ต้องยืนยัน: Git link และเวอร์ชันที่รันจริง]"]
   VISITOR["ผู้เยี่ยมชม"] --> PAGE["หน้า / (client component)"]
   DEPLOY --> PAGE
   PAGE --> EDIT["พิมพ์ caption บน/ล่าง (จำกัด 140 ตัวอักษร) + เลือกสีหมึก"]
@@ -20,8 +21,9 @@ flowchart LR
   DL --> RENDER["renderPng: วาด SVG + caption ลง canvas 1600x900"]
   RENDER -->|สำเร็จ| FILE["เบราว์เซอร์บันทึก meme-....png"]
   RENDER -->|"canvas/encode ล้ม"| MSG["ข้อความ: เบราว์เซอร์สร้าง PNG ไม่ได้ ให้ screenshot แทน"]
-  PAGE -->|error| SENTRY["Sentry (ถ้ามี DSN, ตัดข้อมูลส่วนตัว)"]
-  CLIENT["MCP client"] --> MCP["POST /api/mcp: get_presets"]
+  PAGE -->|error| SENTRY["Sentry (ถ้ามี DSN; beforeSend ลบ request/user/breadcrumbs/extra, เก็บเฉพาะ contexts ของแพลตฟอร์ม, ตัด ?query/#hash ในข้อความ/ชื่อไฟล์/transaction)"]
+  CLIENT["MCP client"] --> MCP["POST /api/mcp: JSON-RPC method tools/call + params.name get_presets"]
+  MCP -->|"สำเร็จ"| OK["result.presets (3 ชุด)"]
   MCP -->|"method/tool ไม่รู้จัก หรือ JSON ผิด"| ERR["JSON-RPC error, 400"]
 ```
 
@@ -39,7 +41,7 @@ Sources: `app/page.tsx`, `lib/meme.ts`, `lib/export.ts`, `app/api/mcp/route.ts`,
 |---|---|---|---|---|
 | G1 | ไม่มี To-Be ของกระบวนการ → owner กำหนดว่าจะเพิ่มความสามารถ (template, upload, share) หรือคงเป็นเดโม | decide | owner | ไม่มีใน `PRODUCT.md` / `specs/` |
 | G2 | README/PRODUCT ว่าไม่มี export แต่โค้ดมี Download PNG → เอกสารตรงกับโค้ด | todo | claude | `app/page.tsx`, `lib/export.ts` เทียบ `README.md` §What it does not do |
-| G3 | push main ไม่ deploy (Vercel Git link ชี้รีโปเก่า) → ผูก Vercel Git | decide | owner | `PRODUCT.md` §Live URL and deploy state (D9) |
+| G3 | push main ไม่ deploy ตามสถานะที่บันทึก 2026-10-23 (Vercel Git link ชี้รีโปเก่า) → ตรวจ Git link และเวอร์ชันที่ production รัน แล้วผูก Vercel Git [ต้องยืนยัน] | decide | owner | `PRODUCT.md` §Live URL and deploy state (D9) |
 
 ## Open questions
 
