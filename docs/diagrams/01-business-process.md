@@ -10,7 +10,7 @@ Last reviewed: 2026-11-28 · commit `c624614`
 flowchart LR
   AUTHOR["owner/AI แก้โค้ด"] --> PR["push / PR"]
   PR --> CI["CI: lint, typecheck, tests, build, security scan (ไม่ deploy)"]
-  OWNER["owner รัน Vercel CLI (production ล่าสุดที่บันทึก 96efe76 ยังไม่มี Download PNG)"] --> DEPLOY["Vercel production [ต้องยืนยัน: Git link และเวอร์ชันที่รันจริง]"]
+  PR -->|"Vercel Git link deploy บน push main (ตรวจ 2026-11-28; ไม่รอ CI)"| DEPLOY["Vercel production; production = main HEAD 4545bf6 (deploy ผ่าน Vercel Git)"]
   VISITOR["ผู้เยี่ยมชม"] --> PAGE["หน้า / (client component)"]
   DEPLOY --> PAGE
   PAGE --> EDIT["พิมพ์ caption บน/ล่าง (จำกัด 140 ตัวอักษร) + เลือกสีหมึก"]
@@ -29,7 +29,7 @@ flowchart LR
 
 Sources: `app/page.tsx`, `lib/meme.ts`, `lib/export.ts`, `app/api/mcp/route.ts`, `lib/sentry.ts`, `.github/workflows/ci.yml`, `README.md`, `PRODUCT.md`
 
-หมายเหตุ: `README.md` และ `PRODUCT.md` ยังเขียนว่าไม่มี export/download PNG แต่โค้ดมีปุ่ม Download PNG (`app/page.tsx`, `lib/export.ts`); ข้อความ "Saved ... (1600 × 900)" อยู่ในหน้า. `PRODUCT.md` ระบุว่า Vercel Git link ชี้รีโปเก่า ไม่ deploy จาก push main: สถานะปัจจุบัน [ต้องยืนยัน]
+หมายเหตุ: `README.md` และ `PRODUCT.md` ยังเขียนว่าไม่มี export/download PNG แต่โค้ดมีปุ่ม Download PNG (`app/page.tsx`, `lib/export.ts`); ข้อความ "Saved ... (1600 × 900)" อยู่ในหน้า. `PRODUCT.md` ระบุว่า Vercel Git link ชี้รีโปเก่า ไม่ deploy จาก push main แต่ตรวจ Vercel API 2026-11-28 แล้ว Git link ชี้ repo นี้ production branch `main` และ production = main HEAD 4545bf6 (deploy ผ่าน Vercel Git)
 
 ## To-Be
 
@@ -41,7 +41,7 @@ Sources: `app/page.tsx`, `lib/meme.ts`, `lib/export.ts`, `app/api/mcp/route.ts`,
 |---|---|---|---|---|
 | G1 | ไม่มี To-Be ของกระบวนการ → owner กำหนดว่าจะเพิ่มความสามารถ (template, upload, share) หรือคงเป็นเดโม | decide | owner | ไม่มีใน `PRODUCT.md` / `specs/` |
 | G2 | README/PRODUCT ว่าไม่มี export แต่โค้ดมี Download PNG → เอกสารตรงกับโค้ด | todo | claude | `app/page.tsx`, `lib/export.ts` เทียบ `README.md` §What it does not do |
-| G3 | push main ไม่ deploy ตามสถานะที่บันทึก 2026-10-23 (Vercel Git link ชี้รีโปเก่า) → ตรวจ Git link และเวอร์ชันที่ production รัน แล้วผูก Vercel Git [ต้องยืนยัน] | decide | owner | `PRODUCT.md` §Live URL and deploy state (D9) |
+| G3 | push main ไม่ deploy ตามสถานะที่บันทึก 2026-10-23 (Vercel Git link ชี้รีโปเก่า) → ตรวจ Git link และเวอร์ชันที่ production รัน แล้วผูก Vercel Git | done | owner | `PRODUCT.md` §Live URL and deploy state (D9); Vercel API 2026-11-28: project `bookchaowalit-meme-generator-frontend` Git link → `bookchaowalit-website/content-meme-generator-web`, production branch `main` |
 
 ## Open questions
 
