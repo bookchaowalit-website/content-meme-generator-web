@@ -4,7 +4,7 @@ A small caption press: type a top and bottom line (or cycle through 3 presets) a
 overlaid on one built-in illustrated SVG canvas. Captions shrink to fit the canvas width and wrap when they are too
 long. Everything happens in the browser.
 
-Live: https://meme-generator.bookchaowalit.com (deployed by Vercel CLI; it can lag `main`, see `PRODUCT.md`).
+Live: https://meme-generator.bookchaowalit.com (Vercel project Git-linked to `main`, a push to `main` starts a deploy; see `PRODUCT.md`).
 
 ## What it does not do
 

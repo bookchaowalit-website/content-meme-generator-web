@@ -30,12 +30,10 @@ A portfolio visitor who wants to play with a small caption-overlay UI.
 ## Live URL and deploy state
 
 - Live: https://meme-generator.bookchaowalit.com (HTTP 200 on 2026-10-23).
-- The Vercel project `bookchaowalit-meme-generator-frontend` is deployed only by CLI (last production 2026-10-23
-  12:22 +07, the CVE patch, commit 96efe76) and its Git link names the old repository
-  (`bookchaowalit/bookchaowalit-meme-generator-frontend`), so a push to `main` does not deploy. The live site lags
-  `main` (no Sentry, old template MCP route, top caption still clipped at wide screens) until the owner reconnects
-  Vercel Git to this repository (owner action D9). `NEXT_PUBLIC_SENTRY_DSN` is already set on the Vercel project
-  (Sentry project `content-meme-generator-web`, org `personal-yu0`).
+- The Vercel project `bookchaowalit-meme-generator-frontend` is Git-linked to this repository with production branch
+  `main`, so a push to `main` starts a production deploy (production updates once the build succeeds) (verified 2026-11-28 via the Vercel API). Production was at `main` HEAD 4545bf6
+  on that date (last deploy made via Vercel Git). CI and the Vercel deploy run separately. `NEXT_PUBLIC_SENTRY_DSN` is
+  already set on the Vercel project (Sentry project `content-meme-generator-web`, org `personal-yu0`).
 
 ## Boundaries
 
